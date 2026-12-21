@@ -15,6 +15,20 @@ class SolverTests(unittest.TestCase):
         self.assertEqual(equation.lhs, dydx + 2*y(x))
         self.assertEqual(equation.rhs, (x + y(x)) / (x - y(x)))
 
+    def test_derivative_coefficient(self):
+        self.assertEqual(normalize_first_order(parse_ode("xy' = y")), y(x)/x)
+
+    def test_exponential_notation(self):
+        with self.assertRaises(ValueError):
+            parse_ode("y' = 1e-3*y")
+        self.assertEqual(parse_ode("y' = 0.001*y").rhs, y(x)/1000)
+        self.assertEqual(parse_ode("y' = 2e^x").rhs, 2*sp.exp(x))
+
+    def test_undefined_values(self):
+        for equation in ["y' = log(0)", "y' = 0^(-1)"]:
+            with self.assertRaises(ValueError):
+                solve_ode(equation)
+
     def test_method_selection(self):
         examples = [
             ("y' + 2y = e^x", "linear"),

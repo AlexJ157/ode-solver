@@ -19,6 +19,8 @@ python main.py
 Enter one equation at a time. Press Enter on a blank line to quit.
 Use `y'` or `dy/dx` for the derivative and `^` or `**` for powers.
 The parser accepts shorthand such as `2y` and `3(x+1)`. Use `*` for clarity.
+Write small numbers as decimals (e.g. `0.001` instead of `1e-3`) and use
+`e` for Euler’s number, as in `2*e^x`.
 
 ## Choosing a method
 

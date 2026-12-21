@@ -15,6 +15,9 @@ def parse_ode(equation):
         raise ValueError("Enter one short equation, e.g. y' + 2y = x")
     if not re.fullmatch(r"[a-z0-9.+*/^()= '\-]+", equation):
         raise ValueError("Unsupported characters")
+    # A number followed by e and a signed exponent can be mistaken for multiplication.
+    if re.search(r"[0-9.]e[+-]?[0-9]", equation):
+        raise ValueError("Use decimals like 0.001 for 1e-3, or *e for Euler's number.")
     text = equation.replace("dy/dx", "D").replace("y'", "D")
     left, right = text.split("=")
     return sp.Eq(parse_expression(left), parse_expression(right), evaluate=False)
@@ -24,12 +27,15 @@ def parse_expression(text):
     text = text.strip().replace("^", "**")
     # Insert missing multiplication signs in 2y, 3(x+1) and xy.
     text = re.sub(r"(?<=[0-9)])\s*(?=[a-zA-Z(])", "*", text)
-    text = re.sub(r"(?<=[xy])(?=[xy(])", "*", text)
+    text = re.sub(r"(?<=[xy])(?=[xyD(])", "*", text)
     try:
         tree = ast.parse(text, mode="eval")
-        return convert(tree.body)
+        expression = convert(tree.body)
     except SyntaxError as exc:
         raise ValueError("Check brackets, operators and derivative notation.") from exc
+    if expression.has(sp.zoo, sp.oo, -sp.oo, sp.nan):
+        raise ValueError("The expression contains an undefined or infinite value.")
+    return expression
 
 
 def convert(node):
