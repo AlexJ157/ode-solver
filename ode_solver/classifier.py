@@ -14,7 +14,7 @@ def classify_first_order(rhs):
     # Try the simplest method first. An equation may match more than one.
     methods = [
         ("linear", is_linear),
-        ("separable", is_seperable),
+        ("separable", is_separable),
         ("homogeneous", is_homogeneous),
     ]
     for method, check in methods:
@@ -50,7 +50,7 @@ def is_linear(rhs):
     return True, {"P": P, "Q": Q}
 
 
-def is_seperable(rhs):
+def is_separable(rhs):
     # Treat y as a separate variable so y(x) doesn't count as containing x.
     Y = sp.Symbol("Y")
     expression = rhs.subs(y(x), Y)
